@@ -1,5 +1,11 @@
 # Changelog
 
+## [python/v0.7.1](https://github.com/runapi-ai/kling-sdk/releases/tag/python%2Fv0.7.1) - 2026-11-30
+
+### Fixed
+- Require runapi-core~=0.12.0 so the package installs cleanly alongside current RunAPI Python SDKs.
+
+
 ## [go/v0.7.0](https://github.com/runapi-ai/kling-sdk/releases/tag/go%2Fv0.7.0), [java/v0.5.0](https://github.com/runapi-ai/kling-sdk/releases/tag/java%2Fv0.5.0), [js/v0.7.0](https://github.com/runapi-ai/kling-sdk/releases/tag/js%2Fv0.7.0), [ruby/v0.6.0](https://github.com/runapi-ai/kling-sdk/releases/tag/ruby%2Fv0.6.0) - 2026-11-30
 
 ### Added
