@@ -68,3 +68,16 @@ class CompletedMotionControlResponse(MotionControlResponse):
     """Narrowed motion control response once polling observes completion."""
 
     videos = required([lambda: Video])
+
+
+class Image(BaseModel):
+    url = optional(str)
+
+
+class TextToImageResponse(AsyncTaskResponse):
+    images = optional([lambda: Image])
+    error = optional(str)
+
+
+class CompletedTextToImageResponse(TextToImageResponse):
+    images = required([lambda: Image])

@@ -1,5 +1,34 @@
 # Changelog
 
+## [go/v0.7.0](https://github.com/runapi-ai/kling-sdk/releases/tag/go%2Fv0.7.0), [java/v0.5.0](https://github.com/runapi-ai/kling-sdk/releases/tag/java%2Fv0.5.0), [js/v0.7.0](https://github.com/runapi-ai/kling-sdk/releases/tag/js%2Fv0.7.0), [ruby/v0.6.0](https://github.com/runapi-ai/kling-sdk/releases/tag/ruby%2Fv0.6.0) - 2026-11-30
+
+### Added
+- Support Kling 4.0 standard, series, ecommerce, and webpage images with ordered image results.
+
+### Changed
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Go SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Java SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the JavaScript SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Python SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Ruby SDK.
+
+## [python/v0.7.0](https://github.com/runapi-ai/kling-sdk/releases/tag/python%2Fv0.7.0) - 2026-11-30
+
+### Breaking
+- Require Python 3.10 or newer.
+  Migration: Upgrade the Python runtime to 3.10 or newer before installing or upgrading this package.
+
+### Added
+- Support Kling 4.0 standard, series, ecommerce, and webpage images with ordered image results.
+
+### Changed
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Go SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Java SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the JavaScript SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Python SDK.
+- Add typed Kling 4.0 keyframe and reference-to-video resources to the Ruby SDK.
+
+
 ## [python/v0.6.0](https://github.com/runapi-ai/kling-sdk/releases/tag/python%2Fv0.6.0) - 2026-11-04
 
 ### Breaking

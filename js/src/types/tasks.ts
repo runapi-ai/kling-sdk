@@ -2,6 +2,50 @@ import type { AsyncTaskStatus, TaskResponse } from '@runapi.ai/core';
 import type { modelValues } from '../contract_gen';
 import type { KlingEditVideoModel, KlingDuration, KlingTextToVideoOutputResolution, KlingAspectRatio } from './common';
 
+export type KlingKeyframeToVideoModel =
+  (typeof modelValues.keyframeToVideo)[keyof typeof modelValues.keyframeToVideo];
+
+export interface KeyframeToVideoParams {
+  model: KlingKeyframeToVideoModel;
+  prompt: string;
+  duration_seconds?: KlingDuration;
+  output_resolution?: KlingTextToVideoOutputResolution;
+  aspect_ratio?: KlingAspectRatio | 'auto';
+  first_frame_image_url?: string;
+  keyframe_urls?: string[];
+  last_frame_image_url?: string;
+  callback_url?: string;
+}
+
+export interface KeyframeToVideoResponse extends AsyncTaskResponse {
+  videos?: VideoMetadata[];
+  error?: string;
+  [key: string]: unknown;
+}
+
+export type KlingReferenceToVideoModel =
+  (typeof modelValues.referenceToVideo)[keyof typeof modelValues.referenceToVideo];
+
+export interface ReferenceToVideoParams {
+  model: KlingReferenceToVideoModel;
+  prompt: string;
+  duration_seconds?: KlingDuration;
+  output_resolution?: KlingTextToVideoOutputResolution;
+  aspect_ratio?: KlingAspectRatio | 'auto';
+  reference_image_urls?: string[];
+  reference_video_urls?: string[];
+  keep_original_sound?: boolean;
+  elements?: Array<Record<string, unknown>>;
+  voices?: Array<Record<string, unknown>>;
+  callback_url?: string;
+}
+
+export interface ReferenceToVideoResponse extends AsyncTaskResponse {
+  videos?: VideoMetadata[];
+  error?: string;
+  [key: string]: unknown;
+}
+
 /** Continue a completed Kling V2.5 Turbo video task. */
 export interface KlingExtendVideoParams {
   source_task_id: string;

@@ -8,6 +8,12 @@ type TextToVideoModel string
 // ImageToVideoModel selects a Kling image-to-video model variant.
 type ImageToVideoModel string
 
+// KeyframeToVideoModel identifies a Kling 4.0 keyframe-to-video model variant.
+type KeyframeToVideoModel string
+
+// ReferenceToVideoModel identifies a Kling 4.0 reference-to-video model variant.
+type ReferenceToVideoModel string
+
 // EditVideoModel selects a Kling source-video editing model variant.
 // It is an alias because the same model slug can also select text-to-video.
 type EditVideoModel = TextToVideoModel
@@ -15,6 +21,23 @@ type EditVideoModel = TextToVideoModel
 // MotionControlModel selects a Kling motion-control model variant.
 // It remains an alias so existing ModelKling30 motion-control callers compile.
 type MotionControlModel = TextToVideoModel
+
+// ReferenceToVideoElement describes a named image or video subject reference.
+type ReferenceToVideoElement struct {
+	Name        string   `json:"name" help:"required; element name"`
+	Type        string   `json:"type,omitempty" help:"optional; image or video element type"`
+	ImageURLs   []string `json:"image_urls,omitempty" help:"optional; element image URLs"`
+	VideoURL    string   `json:"video_url,omitempty" help:"optional; element video URL"`
+	Tag         string   `json:"tag,omitempty" help:"optional; element category"`
+	Description string   `json:"description,omitempty" help:"optional; element description"`
+	VoiceURL    string   `json:"voice_url,omitempty" help:"optional; element voice URL"`
+}
+
+// ReferenceToVideoVoice describes a named voice reference.
+type ReferenceToVideoVoice struct {
+	Name     string `json:"name" help:"required; voice name"`
+	AudioURL string `json:"audio_url" help:"required; voice audio URL"`
+}
 
 // ExtendVideoMode selects the Kling continuation quality.
 type ExtendVideoMode string
@@ -78,6 +101,15 @@ const (
 	// ModelV26MotionControl requires output resolution and character orientation.
 	ModelV26MotionControl MotionControlModel = generatedMotionControlModelKlingV26
 
+	// ModelKlingV4KeyframeToVideo is the standard Kling 4.0 keyframe model.
+	ModelKlingV4KeyframeToVideo KeyframeToVideoModel = generatedKeyframeToVideoModelKlingV4KeyframeToVideo
+	// ModelKlingV4FlashKeyframeToVideo is the 720p Kling 4.0 Flash keyframe model.
+	ModelKlingV4FlashKeyframeToVideo KeyframeToVideoModel = generatedKeyframeToVideoModelKlingV4FlashKeyframeToVideo
+	// ModelKlingV4ReferenceToVideo is the standard Kling 4.0 reference model.
+	ModelKlingV4ReferenceToVideo ReferenceToVideoModel = generatedReferenceToVideoModelKlingV4ReferenceToVideo
+	// ModelKlingV4FlashReferenceToVideo is the 720p Kling 4.0 Flash reference model.
+	ModelKlingV4FlashReferenceToVideo ReferenceToVideoModel = generatedReferenceToVideoModelKlingV4FlashReferenceToVideo
+
 	// TextToVideoOutputResolution720p produces 720p output (fastest).
 	TextToVideoOutputResolution720p KlingTextToVideoOutputResolution = "720p"
 	// TextToVideoOutputResolution1080p produces 1080p output.
@@ -98,6 +130,34 @@ const (
 type MultiPromptItem struct {
 	Prompt          string `json:"prompt" help:"required; text prompt for this shot"`
 	DurationSeconds int    `json:"duration_seconds" help:"required; shot duration in seconds"`
+}
+
+// KeyframeToVideoParams configures Kling 4.0 keyframe-to-video generation.
+type KeyframeToVideoParams struct {
+	Model              KeyframeToVideoModel `json:"model" help:"required; model slug"`
+	Prompt             string               `json:"prompt" help:"required; video description"`
+	DurationSeconds    int                  `json:"duration_seconds,omitempty" help:"optional; output duration in seconds"`
+	OutputResolution   string               `json:"output_resolution,omitempty" help:"optional; output resolution"`
+	AspectRatio        string               `json:"aspect_ratio,omitempty" help:"optional; output aspect ratio"`
+	FirstFrameImageURL string               `json:"first_frame_image_url,omitempty" help:"optional; first keyframe image URL"`
+	KeyframeURLs       []string             `json:"keyframe_urls,omitempty" help:"optional; middle keyframe image URLs"`
+	LastFrameImageURL  string               `json:"last_frame_image_url,omitempty" help:"optional; last keyframe image URL"`
+	CallbackURL        string               `json:"callback_url,omitempty" help:"optional; webhook URL"`
+}
+
+// ReferenceToVideoParams configures Kling 4.0 multi-reference generation.
+type ReferenceToVideoParams struct {
+	Model              ReferenceToVideoModel     `json:"model" help:"required; model slug"`
+	Prompt             string                    `json:"prompt" help:"required; video description"`
+	DurationSeconds    int                       `json:"duration_seconds,omitempty" help:"optional; output duration in seconds"`
+	OutputResolution   string                    `json:"output_resolution,omitempty" help:"optional; output resolution"`
+	AspectRatio        string                    `json:"aspect_ratio,omitempty" help:"optional; output aspect ratio"`
+	ReferenceImageURLs []string                  `json:"reference_image_urls,omitempty" help:"optional; reference image URLs"`
+	ReferenceVideoURLs []string                  `json:"reference_video_urls,omitempty" help:"optional; reference video URLs"`
+	KeepOriginalSound  *bool                     `json:"keep_original_sound,omitempty" help:"optional; preserve reference video audio"`
+	Elements           []ReferenceToVideoElement `json:"elements,omitempty" help:"optional; named image or video elements"`
+	Voices             []ReferenceToVideoVoice   `json:"voices,omitempty" help:"optional; named voice references"`
+	CallbackURL        string                    `json:"callback_url,omitempty" help:"optional; webhook URL"`
 }
 
 // KlingElement is a named element (character, object, style) with reference image, video, or audio materials,
@@ -174,23 +234,23 @@ type ExtendVideoParams struct {
 // EditVideoParams configures source-video editing for a Kling V3 Omni model.
 type EditVideoParams struct {
 	Model              EditVideoModel `json:"model" help:"required; model slug"`
-	Prompt             string   `json:"prompt" help:"required; video description"`
-	SourceVideoURL     string   `json:"source_video_url,omitempty" help:"optional; public source video URL; cannot be combined with source_task_id"`
-	SourceTaskID       string   `json:"source_task_id,omitempty" help:"optional; completed compatible task ID; cannot be combined with source_video_url"`
-	ReferenceImageURLs []string `json:"reference_image_urls,omitempty" help:"optional; ordered reference image URLs"`
-	DurationSeconds    int      `json:"duration_seconds,omitempty" help:"optional; output duration in seconds; source-only requests use 5"`
-	OutputResolution   string   `json:"output_resolution,omitempty" help:"optional; output resolution"`
-	AspectRatio        string   `json:"aspect_ratio,omitempty" help:"optional; output aspect ratio; source-only requests use auto"`
-	EnableSound        *bool    `json:"enable_sound,omitempty" help:"optional; enable synchronized sound"`
-	CallbackURL        string   `json:"callback_url,omitempty" help:"optional; webhook URL for async notifications"`
+	Prompt             string         `json:"prompt" help:"required; video description"`
+	SourceVideoURL     string         `json:"source_video_url,omitempty" help:"optional; public source video URL; cannot be combined with source_task_id"`
+	SourceTaskID       string         `json:"source_task_id,omitempty" help:"optional; completed compatible task ID; cannot be combined with source_video_url"`
+	ReferenceImageURLs []string       `json:"reference_image_urls,omitempty" help:"optional; ordered reference image URLs"`
+	DurationSeconds    int            `json:"duration_seconds,omitempty" help:"optional; output duration in seconds; source-only requests use 5"`
+	OutputResolution   string         `json:"output_resolution,omitempty" help:"optional; output resolution"`
+	AspectRatio        string         `json:"aspect_ratio,omitempty" help:"optional; output aspect ratio; source-only requests use auto"`
+	EnableSound        *bool          `json:"enable_sound,omitempty" help:"optional; enable synchronized sound"`
+	CallbackURL        string         `json:"callback_url,omitempty" help:"optional; webhook URL for async notifications"`
 }
 
 // AsyncTaskResponse carries the task ID, lifecycle status, and error for all Kling async operations.
 type AsyncTaskResponse struct {
-	Usage *core.TaskUsage `json:"usage,omitempty"`
-	ID     string     `json:"id"`
-	Status TaskStatus `json:"status"`
-	Error  string     `json:"error,omitempty"`
+	Usage  *core.TaskUsage `json:"usage,omitempty"`
+	ID     string          `json:"id"`
+	Status TaskStatus      `json:"status"`
+	Error  string          `json:"error,omitempty"`
 }
 
 func (r AsyncTaskResponse) GetID() string     { return r.ID }

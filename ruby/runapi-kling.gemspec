@@ -4,7 +4,7 @@ Dir.chdir(__dir__) do
 
   Gem::Specification.new do |spec|
     spec.name = "runapi-kling"
-    spec.version = "0.5.1"
+    spec.version = "0.6.0"
     spec.metadata["runapi_slug"] = "kling"
     spec.authors = ["RunAPI"]
     spec.email = ["contact@runapi.ai"]

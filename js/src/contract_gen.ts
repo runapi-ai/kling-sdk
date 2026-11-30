@@ -30,5 +30,17 @@ export const modelValues = {
   "motionControl": {
     "KLING_3_0": "kling-3.0",
     "KLING_V2_6": "kling-v2.6"
+  },
+  "keyframeToVideo": {
+    "KLING_V4_FLASH_KEYFRAME_TO_VIDEO": "kling-v4-flash-keyframe-to-video",
+    "KLING_V4_KEYFRAME_TO_VIDEO": "kling-v4-keyframe-to-video"
+  },
+  "referenceToVideo": {
+    "KLING_V4_FLASH_REFERENCE_TO_VIDEO": "kling-v4-flash-reference-to-video",
+    "KLING_V4_REFERENCE_TO_VIDEO": "kling-v4-reference-to-video"
+  },
+  "textToImage": {
+    "KLING_V4_IMAGE": "kling-v4-image",
+    "KLING_V4_LONG_IMAGE": "kling-v4-long-image"
   }
 } as const;

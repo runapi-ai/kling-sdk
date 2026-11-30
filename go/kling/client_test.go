@@ -85,6 +85,59 @@ func TestTextToVideoCreateUsesServerInputContract(t *testing.T) {
 	}
 }
 
+func TestKeyframeToVideoCreateUsesDedicatedResource(t *testing.T) {
+	stub := &stubHTTPClient{}
+	client := NewClientWithHTTP(stub)
+	_, err := client.KeyframeToVideo.Create(context.Background(), KeyframeToVideoParams{
+		Model:              ModelKlingV4KeyframeToVideo,
+		Prompt:             "a camera move through a glass observatory",
+		DurationSeconds:    8,
+		OutputResolution:   "1080p",
+		FirstFrameImageURL: "https://files.runapi.ai/first.png",
+		KeyframeURLs:       []string{"https://files.runapi.ai/middle.png"},
+		LastFrameImageURL:  "https://files.runapi.ai/last.png",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stub.method != "POST" || stub.path != "/api/v1/kling/keyframe_to_video" {
+		t.Fatalf("unexpected request: %s %s", stub.method, stub.path)
+	}
+	body := stub.body.(map[string]any)
+	if body["model"] != "kling-v4-keyframe-to-video" || body["duration_seconds"] != float64(8) {
+		t.Fatalf("unexpected body: %#v", body)
+	}
+}
+
+func TestReferenceToVideoCreateUsesDedicatedResource(t *testing.T) {
+	stub := &stubHTTPClient{}
+	client := NewClientWithHTTP(stub)
+	keepSound := true
+	_, err := client.ReferenceToVideo.Create(context.Background(), ReferenceToVideoParams{
+		Model:              ModelKlingV4ReferenceToVideo,
+		Prompt:             "a person walking through a rainy market",
+		ReferenceImageURLs: []string{"https://files.runapi.ai/subject.png"},
+		ReferenceVideoURLs: []string{"https://files.runapi.ai/motion.mp4"},
+		KeepOriginalSound:  &keepSound,
+		Elements:           []ReferenceToVideoElement{{Name: "subject", Type: "image", ImageURLs: []string{"https://files.runapi.ai/subject.png"}}},
+		Voices:             []ReferenceToVideoVoice{{Name: "narrator", AudioURL: "https://files.runapi.ai/voice.mp3"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stub.method != "POST" || stub.path != "/api/v1/kling/reference_to_video" {
+		t.Fatalf("unexpected request: %s %s", stub.method, stub.path)
+	}
+	body := stub.body.(map[string]any)
+	if body["model"] != "kling-v4-reference-to-video" || body["keep_original_sound"] != true {
+		t.Fatalf("unexpected body: %#v", body)
+	}
+	elements, ok := body["elements"].([]any)
+	if !ok || len(elements) != 1 || elements[0].(map[string]any)["type"] != "image" {
+		t.Fatalf("unexpected elements: %#v", body["elements"])
+	}
+}
+
 func TestTaskResponseParsesUsage(t *testing.T) {
 	var response TextToVideoResponse
 	err := json.Unmarshal([]byte(`{"id":"task_123","status":"completed","usage":{"cost":0.05}}`), &response)

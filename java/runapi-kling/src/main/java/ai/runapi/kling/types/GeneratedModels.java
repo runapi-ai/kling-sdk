@@ -24,6 +24,12 @@ public final class GeneratedModels {
   public static final String AVATAR_KLING_AI_AVATAR_STANDARD = "kling-ai-avatar-standard";
   public static final String MOTION_CONTROL_KLING_3_0 = "kling-3.0";
   public static final String MOTION_CONTROL_KLING_V2_6 = "kling-v2.6";
+  public static final String KEYFRAME_TO_VIDEO_KLING_V4_FLASH_KEYFRAME_TO_VIDEO = "kling-v4-flash-keyframe-to-video";
+  public static final String KEYFRAME_TO_VIDEO_KLING_V4_KEYFRAME_TO_VIDEO = "kling-v4-keyframe-to-video";
+  public static final String REFERENCE_TO_VIDEO_KLING_V4_FLASH_REFERENCE_TO_VIDEO = "kling-v4-flash-reference-to-video";
+  public static final String REFERENCE_TO_VIDEO_KLING_V4_REFERENCE_TO_VIDEO = "kling-v4-reference-to-video";
+  public static final String TEXT_TO_IMAGE_KLING_V4_IMAGE = "kling-v4-image";
+  public static final String TEXT_TO_IMAGE_KLING_V4_LONG_IMAGE = "kling-v4-long-image";
 
   private GeneratedModels() {}
 }

@@ -15,23 +15,29 @@ import (
 )
 
 const (
-	textToVideoPath   = "/api/v1/kling/text_to_video"
-	imageToVideoPath  = "/api/v1/kling/image_to_video"
-	aiAvatarPath      = "/api/v1/kling/ai_avatar"
-	motionControlPath = "/api/v1/kling/motion_control"
-	extendVideoPath   = "/api/v1/kling/extend_video"
-	editVideoPath     = "/api/v1/kling/edit_video"
+	textToImagePath      = "/api/v1/kling/text_to_image"
+	textToVideoPath      = "/api/v1/kling/text_to_video"
+	imageToVideoPath     = "/api/v1/kling/image_to_video"
+	aiAvatarPath         = "/api/v1/kling/ai_avatar"
+	motionControlPath    = "/api/v1/kling/motion_control"
+	extendVideoPath      = "/api/v1/kling/extend_video"
+	editVideoPath        = "/api/v1/kling/edit_video"
+	keyframeToVideoPath  = "/api/v1/kling/keyframe_to_video"
+	referenceToVideoPath = "/api/v1/kling/reference_to_video"
 )
 
 // Client provides Kling video generation, AI avatar lip-sync, and motion control.
 type Client struct {
 	base.Base
-	TextToVideo   *TextToVideo
-	ImageToVideo  *ImageToVideo
-	AiAvatar      *AiAvatar
-	MotionControl *MotionControl
-	ExtendVideo   *ExtendVideo
-	EditVideo     *EditVideo
+	TextToImage      *TextToImage
+	TextToVideo      *TextToVideo
+	ImageToVideo     *ImageToVideo
+	AiAvatar         *AiAvatar
+	MotionControl    *MotionControl
+	ExtendVideo      *ExtendVideo
+	EditVideo        *EditVideo
+	KeyframeToVideo  *KeyframeToVideo
+	ReferenceToVideo *ReferenceToVideo
 }
 
 // NewClient creates a Kling client with the given options.
@@ -50,14 +56,53 @@ func NewClient(opts ...option.ClientOption) (*Client, error) {
 // NewClientWithHTTP creates a Kling client with a pre-configured HTTP transport.
 func NewClientWithHTTP(httpClient core.HTTPClient) *Client {
 	return &Client{
-		Base:          base.New(httpClient),
-		TextToVideo:   &TextToVideo{http: httpClient},
-		ImageToVideo:  &ImageToVideo{http: httpClient},
-		AiAvatar:      &AiAvatar{http: httpClient},
-		MotionControl: &MotionControl{http: httpClient},
-		ExtendVideo:   &ExtendVideo{http: httpClient},
-		EditVideo:     &EditVideo{http: httpClient},
+		Base:             base.New(httpClient),
+		TextToImage:      &TextToImage{http: httpClient},
+		TextToVideo:      &TextToVideo{http: httpClient},
+		ImageToVideo:     &ImageToVideo{http: httpClient},
+		AiAvatar:         &AiAvatar{http: httpClient},
+		MotionControl:    &MotionControl{http: httpClient},
+		ExtendVideo:      &ExtendVideo{http: httpClient},
+		EditVideo:        &EditVideo{http: httpClient},
+		KeyframeToVideo:  &KeyframeToVideo{http: httpClient},
+		ReferenceToVideo: &ReferenceToVideo{http: httpClient},
 	}
+}
+
+// KeyframeToVideo generates video from an ordered set of keyframes.
+type KeyframeToVideo struct{ http core.HTTPClient }
+
+func (r *KeyframeToVideo) Create(ctx context.Context, params KeyframeToVideoParams, opts ...option.RequestOption) (*core.TaskCreateResponse, error) {
+	requestOptions, _ := option.ResolveRequestOptions(opts...)
+	return core.PostJSON[core.TaskCreateResponse](ctx, r.http, keyframeToVideoPath, core.CompactParams(params), requestOptions)
+}
+
+func (r *KeyframeToVideo) Get(ctx context.Context, id string, opts ...option.RequestOption) (*TextToVideoResponse, error) {
+	requestOptions, _ := option.ResolveRequestOptions(opts...)
+	return core.GetJSON[TextToVideoResponse](ctx, r.http, core.ResourcePath(keyframeToVideoPath, id), requestOptions)
+}
+
+func (r *KeyframeToVideo) Run(ctx context.Context, params KeyframeToVideoParams, opts ...option.RequestOption) (*TextToVideoResponse, error) {
+	_, pollingOptions := option.ResolveRequestOptions(opts...)
+	return core.RunAsync(ctx, func(ctx context.Context) (*core.TaskCreateResponse, error) { return r.Create(ctx, params, opts...) }, func(ctx context.Context, id string) (*TextToVideoResponse, error) { return r.Get(ctx, id, opts...) }, pollingOptions)
+}
+
+// ReferenceToVideo generates video from image, video, element, and voice references.
+type ReferenceToVideo struct{ http core.HTTPClient }
+
+func (r *ReferenceToVideo) Create(ctx context.Context, params ReferenceToVideoParams, opts ...option.RequestOption) (*core.TaskCreateResponse, error) {
+	requestOptions, _ := option.ResolveRequestOptions(opts...)
+	return core.PostJSON[core.TaskCreateResponse](ctx, r.http, referenceToVideoPath, core.CompactParams(params), requestOptions)
+}
+
+func (r *ReferenceToVideo) Get(ctx context.Context, id string, opts ...option.RequestOption) (*TextToVideoResponse, error) {
+	requestOptions, _ := option.ResolveRequestOptions(opts...)
+	return core.GetJSON[TextToVideoResponse](ctx, r.http, core.ResourcePath(referenceToVideoPath, id), requestOptions)
+}
+
+func (r *ReferenceToVideo) Run(ctx context.Context, params ReferenceToVideoParams, opts ...option.RequestOption) (*TextToVideoResponse, error) {
+	_, pollingOptions := option.ResolveRequestOptions(opts...)
+	return core.RunAsync(ctx, func(ctx context.Context) (*core.TaskCreateResponse, error) { return r.Create(ctx, params, opts...) }, func(ctx context.Context, id string) (*TextToVideoResponse, error) { return r.Get(ctx, id, opts...) }, pollingOptions)
 }
 
 // ExtendVideo continues a completed Kling V2.5 Turbo video.
@@ -189,4 +234,25 @@ func (r *MotionControl) Get(ctx context.Context, id string, opts ...option.Reque
 func (r *MotionControl) Run(ctx context.Context, params MotionControlParams, opts ...option.RequestOption) (*MotionControlResponse, error) {
 	_, pollingOptions := option.ResolveRequestOptions(opts...)
 	return core.RunAsync(ctx, func(ctx context.Context) (*core.TaskCreateResponse, error) { return r.Create(ctx, params, opts...) }, func(ctx context.Context, id string) (*MotionControlResponse, error) { return r.Get(ctx, id, opts...) }, pollingOptions)
+}
+
+type TextToImage struct{ http core.HTTPClient }
+
+// Create submits a text-to-image task and returns immediately with a task id.
+func (r *TextToImage) Create(ctx context.Context, params TextToImageParams, opts ...option.RequestOption) (*core.TaskCreateResponse, error) {
+	requestOptions, _ := option.ResolveRequestOptions(opts...)
+	body := core.CompactParams(params)
+	return core.PostJSON[core.TaskCreateResponse](ctx, r.http, textToImagePath, body, requestOptions)
+}
+
+// Get fetches the current status of a text-to-image task by id.
+func (r *TextToImage) Get(ctx context.Context, id string, opts ...option.RequestOption) (*TextToImageResponse, error) {
+	requestOptions, _ := option.ResolveRequestOptions(opts...)
+	return core.GetJSON[TextToImageResponse](ctx, r.http, core.ResourcePath(textToImagePath, id), requestOptions)
+}
+
+// Run submits a text-to-image task and polls until it completes.
+func (r *TextToImage) Run(ctx context.Context, params TextToImageParams, opts ...option.RequestOption) (*TextToImageResponse, error) {
+	_, pollingOptions := option.ResolveRequestOptions(opts...)
+	return core.RunAsync(ctx, func(ctx context.Context) (*core.TaskCreateResponse, error) { return r.Create(ctx, params, opts...) }, func(ctx context.Context, id string) (*TextToImageResponse, error) { return r.Get(ctx, id, opts...) }, pollingOptions)
 }

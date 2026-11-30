@@ -10,6 +10,9 @@ import ai.runapi.kling.resources.ExtendVideoResource;
 import ai.runapi.kling.resources.ImageToVideoResource;
 import ai.runapi.kling.resources.MotionControlResource;
 import ai.runapi.kling.resources.TextToVideoResource;
+import ai.runapi.kling.resources.TextToImageResource;
+import ai.runapi.kling.resources.KeyframeToVideoResource;
+import ai.runapi.kling.resources.ReferenceToVideoResource;
 
 /** Kling model-family Java SDK client. */
 public final class KlingClient extends BaseClient {
@@ -19,6 +22,9 @@ public final class KlingClient extends BaseClient {
   private final MotionControlResource motionControl;
   private final EditVideoResource editVideo;
   private final TextToVideoResource textToVideo;
+  private final TextToImageResource textToImage;
+  private final KeyframeToVideoResource keyframeToVideo;
+  private final ReferenceToVideoResource referenceToVideo;
 
   private KlingClient(ClientOptions options) {
     super(options);
@@ -27,7 +33,10 @@ public final class KlingClient extends BaseClient {
     this.imageToVideo = new ImageToVideoResource(transport(), options());
     this.motionControl = new MotionControlResource(transport(), options());
     this.editVideo = new EditVideoResource(transport(), options());
+    this.textToImage = new TextToImageResource(transport(), options());
     this.textToVideo = new TextToVideoResource(transport(), options());
+    this.keyframeToVideo = new KeyframeToVideoResource(transport(), options());
+    this.referenceToVideo = new ReferenceToVideoResource(transport(), options());
   }
 
   /** Creates a new KlingClient builder. */
@@ -64,6 +73,14 @@ public final class KlingClient extends BaseClient {
   public TextToVideoResource textToVideo() {
     return textToVideo;
   }
+
+  /** Kling 4.0 keyframe-to-video operations. */
+  public KeyframeToVideoResource keyframeToVideo() { return keyframeToVideo; }
+
+  /** Kling 4.0 reference-to-video operations. */
+  public ReferenceToVideoResource referenceToVideo() { return referenceToVideo; }
+
+  public TextToImageResource textToImage() { return textToImage; }
 
   /** Builder for {@link KlingClient}. */
   public static final class Builder extends BaseClient.Builder<Builder> {

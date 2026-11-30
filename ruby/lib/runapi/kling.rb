@@ -3,11 +3,14 @@
 require "runapi/core"
 require_relative "kling/types"
 require_relative "kling/resources/text_to_video"
+require_relative "kling/resources/text_to_image"
 require_relative "kling/resources/ai_avatar"
 require_relative "kling/resources/image_to_video"
 require_relative "kling/resources/motion_control"
 require_relative "kling/resources/extend_video"
 require_relative "kling/resources/edit_video"
+require_relative "kling/resources/keyframe_to_video"
+require_relative "kling/resources/reference_to_video"
 require_relative "kling/client"
 
 module RunApi
